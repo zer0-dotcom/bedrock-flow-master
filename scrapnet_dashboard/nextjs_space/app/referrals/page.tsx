@@ -68,6 +68,8 @@ export default function ReferralsPage() {
               <p className="text-sm text-slate-400 leading-relaxed">
                 Earn a share of verified settlement revenue — zero upfront cost, payable upon confirmed client settlement only.
               </p>
+              {/* Sprint 8 (S8-02A) — additive secondary link to the external Specialist App. */}
+              <a href="https://aethexer.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-sm font-bold text-cyan-300 hover:text-cyan-200 transition-colors">Open Specialist App (Aethexer / EXITZ) →</a>
             </div>
 
             <form onSubmit={handleSubmit} className="rounded-2xl bg-slate-900/60 border border-cyan-500/15 backdrop-blur p-8 space-y-5">

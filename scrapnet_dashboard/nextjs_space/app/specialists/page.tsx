@@ -91,6 +91,14 @@ export default function SpecialistsPage() {
         <div className="max-w-lg mx-auto">
           {!specCode ? (
             <>
+              {/* Sprint 8 (S8-01) — additive action bar: external Specialist App + Field Playbook. */}
+              <div className="mb-8 rounded-2xl bg-slate-900/40 border border-cyan-500/15 backdrop-blur p-6">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a href="https://aethexer.com" target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-6 py-3.5 rounded-lg bg-cyan-500 text-[#030712] text-xs font-bold uppercase tracking-[0.1em] hover:bg-cyan-400 transition-colors">Launch Specialist App (Aethexer / EXITZ) →</a>
+                  <a href="/docs/bedrock_specialist_field_guide.pdf" target="_blank" rel="noopener noreferrer" className="flex-1 text-center px-6 py-3.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold uppercase tracking-[0.1em] border border-slate-600 hover:text-white transition-colors">Download Field Specialist Playbook (PDF)</a>
+                </div>
+                <p className="mt-4 text-[11px] text-slate-400 text-center leading-relaxed">Active specialists: log in at <a href="https://aethexer.com" target="_blank" rel="noopener noreferrer" className="text-cyan-300 hover:text-cyan-200">aethexer.com</a> to manage your SPEC ID and EXITZ dashboard.</p>
+              </div>
               <h2 className="text-2xl font-bold text-white tracking-tight mb-6 text-center">Specialist Application</h2>
               <form onSubmit={handleSubmit} className="rounded-2xl bg-slate-900/60 border border-cyan-500/15 backdrop-blur p-8 space-y-5">
                 <Field label="Full Name *">

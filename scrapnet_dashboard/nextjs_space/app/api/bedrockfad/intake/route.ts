@@ -81,7 +81,7 @@ export async function POST(request: Request) {
   const { companyName, contactName, contactEmail } = parsed.data;
 
   // Optional referral code — validate shape; ignore silently if malformed (never fail submission).
-  const REF_RE = /^(REF|SPEC)-[A-Z0-9]{6}$/;
+  const REF_RE = /^(REF|SPEC)-[A-Z0-9]{4,6}$/;
   const rawRef = String(formData.get('referralCode') ?? '').trim().toUpperCase();
   const referralCode = REF_RE.test(rawRef) ? rawRef : null;
 

@@ -63,7 +63,7 @@ export default function BedrockFADPage() {
 
   // Sprint 5 — referral capture: read ?ref=, persist a 90-day cookie, surface read-only.
   useEffect(() => {
-    const REF_RE = /^(REF|SPEC)-[A-Z0-9]{6}$/;
+    const REF_RE = /^(REF|SPEC)-[A-Z0-9]{4,6}$/;
     const readCookie = (key: string): string | null => {
       const m = document.cookie.match(new RegExp('(?:^|; )' + key + '=([^;]*)'));
       return m ? decodeURIComponent(m[1]) : null;
