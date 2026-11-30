@@ -331,7 +331,7 @@ export default function BedrockFADPage() {
             <span style={{ color: "#00F2FE" }}>Sovereign Liquid Value.</span>
           </h1>
           <p style={{ marginTop: 14, fontSize: 13, color: "#cbd5e1", maxWidth: 560, lineHeight: 1.7 }}>
-            Every facility hemorrhages verified USD in thermal waste 24 hours a day. The GhostConverter™ oracle translates invisible physics into immutable yield — grounded in ASHRAE 90.1 and EIA commercial tariffs. Zero synthetic numbers.
+            Every facility hemorrhages verified USD in thermal waste 24 hours a day. The GhostConverter™ oracle translates invisible physics into immutable value — grounded in ASHRAE 90.1 and EIA commercial tariffs. Zero synthetic numbers.
           </p>
         </div>
 
