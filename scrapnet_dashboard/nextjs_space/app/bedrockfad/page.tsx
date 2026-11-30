@@ -429,7 +429,7 @@ export default function BedrockFADPage() {
               <i className="fa-solid fa-file-waveform" style={{ fontSize: 28, color: "#94a3b8", marginBottom: 12, display: "block" }} />
               <div style={{ fontSize: 13, color: "#cbd5e1", marginBottom: 4 }}>Drop utility bill or Green Button XML</div>
               <div style={{ fontSize: 10, color: "#94a3b8", letterSpacing: ".08em" }}>PDF · XML · CSV · EDI · PNG · TIFF</div>
-              <button onClick={e => e.stopPropagation()}
+              <button onClick={() => setActivePanel("intake")}
                 style={{ marginTop: 16, padding: "8px 20px", fontSize: 9, border: "1px solid rgba(245,158,11,.5)", color: "#F59E0B", background: "transparent", cursor: "pointer", letterSpacing: ".16em", textTransform: "uppercase", fontFamily: "inherit" }}>Browse Files</button>
             </div>
 
