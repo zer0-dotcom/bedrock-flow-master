@@ -23,8 +23,10 @@ import {
   LogOut,
   LayoutGrid,
   Inbox,
+  Users,
 } from 'lucide-react';
 import IntakeQueuePanel from './_components/IntakeQueuePanel';
+import PartnerQueuePanel from './_components/PartnerQueuePanel';
 
 // ─── Types ───────────────────────────────────────────────────────────────────────
 
@@ -70,7 +72,7 @@ export default function AdminClient() {
   const [authChecked, setAuthChecked] = useState(false);
 
   // ── Admin tab switcher (Sprint 5 — additive) ──
-  const [adminTab, setAdminTab] = useState<'assets' | 'intake'>('assets');
+  const [adminTab, setAdminTab] = useState<'assets' | 'intake' | 'partners'>('assets');
 
   // ── Discovery state ──
   const [assets, setAssets] = useState<DiscoveryAsset[]>([]);
@@ -310,9 +312,23 @@ export default function AdminClient() {
           <Inbox className="h-4 w-4" />
           Intake Queue
         </button>
+        <button
+          onClick={() => setAdminTab('partners')}
+          className={cn(
+            'flex items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-t-lg border-b-2 transition-all',
+            adminTab === 'partners'
+              ? 'text-cyan-300 border-cyan-400'
+              : 'text-zinc-500 border-transparent hover:text-zinc-300'
+          )}
+        >
+          <Users className="h-4 w-4" />
+          Partners
+        </button>
       </div>
 
       {adminTab === 'intake' && <IntakeQueuePanel />}
+
+      {adminTab === 'partners' && <PartnerQueuePanel />}
 
       {adminTab === 'assets' && (
       <>
