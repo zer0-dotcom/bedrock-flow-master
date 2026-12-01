@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import { generateUniqueRefCode, generateUniqueSpecCode } from '@/lib/partner-codes';
+import { sendEmail } from '@/lib/resend';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
         specCode,
         companyName: companyName ?? specialty,
       },
+    });
+
+    await sendEmail({
+      to: email,
+      subject: 'Bedrock ESG — Specialist Application Received',
+      html: '<p>Your specialist application has been received. The Bedrock ESG team will review and contact you shortly.</p>',
     });
 
     return NextResponse.json({ success: true, refCode, specCode });
