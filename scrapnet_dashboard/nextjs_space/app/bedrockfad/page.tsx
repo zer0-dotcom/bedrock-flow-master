@@ -402,7 +402,7 @@ export default function BedrockFADPage() {
                 </div>
               ))}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid rgba(255,255,255,.06)", paddingTop: 14 }}>
-                <span style={{ fontSize: 10, letterSpacing: ".14em", color: "#F59E0B", textTransform: "uppercase", fontWeight: 600 }}>Annual Waste Yield</span>
+                <span style={{ fontSize: 10, letterSpacing: ".14em", color: "#F59E0B", textTransform: "uppercase", fontWeight: 600 }}>CARBON TELEMETRY DETECTED</span>
                 <span style={{ fontSize: 26, color: "#F59E0B", fontWeight: 700, textShadow: "0 0 24px rgba(245,158,11,.45)", fontVariantNumeric: "tabular-nums" }}>{fmt(annualUSD)}</span>
               </div>
             </div>
@@ -481,7 +481,7 @@ export default function BedrockFADPage() {
               { n: "01", icon: "fa-building", label: "Asset Discovery", desc: "Macro-thermal waste scan across facility footprint via satellite + public utility grid" },
               { n: "02", icon: "fa-file-invoice", label: "Invoice OCR", desc: "Upload utility bills for automated kWh/kW demand extraction against ASHRAE 90.1 baselines" },
               { n: "03", icon: "fa-shield-halved", label: "Sentinel Verification", desc: "Tri-layer consensus gate: Document ≥95% / LLM ≥75% / Spatial ≥75% · Composite ≥ 0.72" },
-              { n: "04", icon: "fa-coins", label: "Yield Settlement", desc: "Settlement processed via Bedrock Internal dMRV Standard" },
+              { n: "04", icon: "fa-coins", label: "Asset Settlement", desc: "Settlement processed via Bedrock Internal dMRV Standard" },
             ].map(s => (
               <div key={s.n} style={{ borderLeft: "1px solid rgba(0,242,254,.15)", paddingLeft: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
