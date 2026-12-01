@@ -155,6 +155,7 @@ export default function BedrockFADPage() {
             <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#00F2FE", boxShadow: "0 0 10px #00F2FE" }} />
             <span style={{ fontSize: 11, letterSpacing: ".18em", color: "#00F2FE", fontWeight: 600 }}>BEDROCK FAD</span>
             <span style={{ fontSize: 10, letterSpacing: ".12em", color: "#94a3b8" }}>// FORENSIC DISCOVERY PORTAL</span>
+            <a href="/bedrockfad/tax-credit" style={{ color: 'inherit', textDecoration: 'none', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Tax Credits</a>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
             {([
