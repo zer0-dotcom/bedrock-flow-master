@@ -201,36 +201,52 @@ export default function TotalCarbonImpact() {
           })}
         </div>
 
-        {/* Equivalencies */}
-        <div className="mt-6 grid gap-4 grid-cols-1 sm:grid-cols-3">
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-green-500/10">
-            <TreePine className="h-6 w-6 text-green-500" />
-            <div>
-              <p className="text-lg font-bold text-green-500">
-                {data.equivalencies.treesPlanted.toLocaleString()}
-              </p>
-              <p className="text-xs text-muted-foreground">Trees planted equivalent</p>
+        {/* Equivalencies — or, in zero-state, a clearly labeled industry benchmark (MP-5C) */}
+        {isEmpty(data.totalVerifiedImpactTonnes) ? (
+          <div className="mt-6 rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+              Industry Benchmark
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Average industrial facility:{' '}
+              <span className="font-semibold text-foreground">14,200 kW</span> thermal
+              waste annually (illustrative sector reference — not your facility).
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Your verified data populates here after first submission.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4 grid-cols-1 sm:grid-cols-3">
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-green-500/10">
+              <TreePine className="h-6 w-6 text-green-500" />
+              <div>
+                <p className="text-lg font-bold text-green-500">
+                  {data.equivalencies.treesPlanted.toLocaleString()}
+                </p>
+                <p className="text-xs text-muted-foreground">Trees planted equivalent</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10">
+              <Car className="h-6 w-6 text-blue-500" />
+              <div>
+                <p className="text-lg font-bold text-blue-500">
+                  {data.equivalencies.carMilesAvoided.toLocaleString()}
+                </p>
+                <p className="text-xs text-muted-foreground">Car miles avoided</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-3 rounded-lg bg-purple-500/10">
+              <Home className="h-6 w-6 text-purple-500" />
+              <div>
+                <p className="text-lg font-bold text-purple-500">
+                  {data.equivalencies.homesYearOffset.toLocaleString()}
+                </p>
+                <p className="text-xs text-muted-foreground">Homes offset (1 year)</p>
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-500/10">
-            <Car className="h-6 w-6 text-blue-500" />
-            <div>
-              <p className="text-lg font-bold text-blue-500">
-                {data.equivalencies.carMilesAvoided.toLocaleString()}
-              </p>
-              <p className="text-xs text-muted-foreground">Car miles avoided</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-purple-500/10">
-            <Home className="h-6 w-6 text-purple-500" />
-            <div>
-              <p className="text-lg font-bold text-purple-500">
-                {data.equivalencies.homesYearOffset.toLocaleString()}
-              </p>
-              <p className="text-xs text-muted-foreground">Homes offset (1 year)</p>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
