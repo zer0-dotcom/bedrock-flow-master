@@ -3,9 +3,39 @@
 import { useEffect, useState } from 'react';
 import { StatCard } from '@/components/ui/stat-card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { FolderOpen, Leaf, Gauge, Target, Fingerprint, Shield, AlertCircle } from 'lucide-react';
+import { FolderOpen, Leaf, Gauge, Target, Fingerprint, Shield, AlertCircle, LucideIcon } from 'lucide-react';
 import { DashboardStats } from '@/lib/types';
 import AethexProtocolWidget from './aethex-protocol-widget';
+
+// MP-5B — zero-state detector. Treats null/undefined/0 as "not yet reported".
+const isEmpty = (v?: number | null) => v === undefined || v === null || v === 0;
+
+// MP-5B — ready-state card shown in place of a StatCard when its metric is empty.
+function ReadyStateCard({
+  title,
+  icon: Icon,
+  iconColor,
+  iconBg,
+}: {
+  title: string;
+  icon: LucideIcon;
+  iconColor: string;
+  iconBg: string;
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-xl bg-card p-6 shadow-lg border border-border/50">
+      <div className="flex items-start justify-between">
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-base font-semibold text-muted-foreground">— Awaiting First Submission</p>
+        </div>
+        <div className={`rounded-xl p-3 ${iconBg}`}>
+          <Icon className={`h-6 w-6 ${iconColor}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardContent() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -48,35 +78,51 @@ export default function DashboardContent() {
     <div className="space-y-6">
       {/* Stats Grid */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Total Projects"
-          value={stats?.totalProjects ?? 0}
-          icon={FolderOpen}
-          color="blue"
-        />
-        <StatCard
-          title="Carbon Credits Saved"
-          value={stats?.totalCarbonSaved ?? 0}
-          suffix="tonnes"
-          icon={Leaf}
-          color="emerald"
-          decimals={2}
-        />
-        <StatCard
-          title="Average Carbon Score"
-          value={stats?.averageCarbonScore ?? 0}
-          suffix="kg/ton"
-          icon={Gauge}
-          color="amber"
-          decimals={1}
-        />
-        <StatCard
-          title="Green Target Projects"
-          value={stats?.projectsMeetingGreenTarget ?? 0}
-          suffix={`(${(stats?.greenTargetPercentage ?? 0).toFixed(0)}%)`}
-          icon={Target}
-          color="emerald"
-        />
+        {isEmpty(stats?.totalProjects) ? (
+          <ReadyStateCard title="Total Projects" icon={FolderOpen} iconColor="text-blue-500" iconBg="bg-blue-500/10" />
+        ) : (
+          <StatCard
+            title="Total Projects"
+            value={stats?.totalProjects ?? 0}
+            icon={FolderOpen}
+            color="blue"
+          />
+        )}
+        {isEmpty(stats?.totalCarbonSaved) ? (
+          <ReadyStateCard title="Carbon Credits Saved" icon={Leaf} iconColor="text-emerald-500" iconBg="bg-emerald-500/10" />
+        ) : (
+          <StatCard
+            title="Carbon Credits Saved"
+            value={stats?.totalCarbonSaved ?? 0}
+            suffix="tonnes"
+            icon={Leaf}
+            color="emerald"
+            decimals={2}
+          />
+        )}
+        {isEmpty(stats?.averageCarbonScore) ? (
+          <ReadyStateCard title="Average Carbon Score" icon={Gauge} iconColor="text-amber-500" iconBg="bg-amber-500/10" />
+        ) : (
+          <StatCard
+            title="Average Carbon Score"
+            value={stats?.averageCarbonScore ?? 0}
+            suffix="kg/ton"
+            icon={Gauge}
+            color="amber"
+            decimals={1}
+          />
+        )}
+        {isEmpty(stats?.projectsMeetingGreenTarget) ? (
+          <ReadyStateCard title="Green Target Projects" icon={Target} iconColor="text-emerald-500" iconBg="bg-emerald-500/10" />
+        ) : (
+          <StatCard
+            title="Green Target Projects"
+            value={stats?.projectsMeetingGreenTarget ?? 0}
+            suffix={`(${(stats?.greenTargetPercentage ?? 0).toFixed(0)}%)`}
+            icon={Target}
+            color="emerald"
+          />
+        )}
       </div>
 
       {/* Quick Actions */}

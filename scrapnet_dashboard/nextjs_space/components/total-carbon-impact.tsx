@@ -47,6 +47,12 @@ interface CarbonImpactData {
   };
 }
 
+// MP-5B/5C — zero-state detector. A metric is "empty" when it is null/undefined
+// or exactly 0 (pre-first-submission). NOTE: this treats a legitimate measured 0
+// as empty; acceptable here because the master counter only reads 0 before any
+// verified submission exists.
+const isEmpty = (v?: number | null) => v === undefined || v === null || v === 0;
+
 const iconMap = {
   emerald: Leaf,
   amber: Flame,
@@ -130,10 +136,16 @@ export default function TotalCarbonImpact() {
             </p>
           </div>
           <div className="text-center md:text-right">
-            <p className="text-4xl font-bold bg-gradient-to-r from-emerald-500 via-amber-500 to-cyan-500 bg-clip-text text-transparent">
-              {data.totalVerifiedImpactTonnes.toFixed(2)}
-            </p>
-            <p className="text-sm text-muted-foreground">tonnes CO₂e verified</p>
+            {isEmpty(data.totalVerifiedImpactTonnes) ? (
+              <p className="text-xl font-bold text-muted-foreground">— Awaiting First Submission</p>
+            ) : (
+              <>
+                <p className="text-4xl font-bold bg-gradient-to-r from-emerald-500 via-amber-500 to-cyan-500 bg-clip-text text-transparent">
+                  {data.totalVerifiedImpactTonnes.toFixed(2)}
+                </p>
+                <p className="text-sm text-muted-foreground">tonnes CO₂e verified</p>
+              </>
+            )}
           </div>
         </div>
       </div>
