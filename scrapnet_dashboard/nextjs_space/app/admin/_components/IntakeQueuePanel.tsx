@@ -283,6 +283,24 @@ export default function IntakeQueuePanel() {
                               <Detail label="Rejected At" value={fmtDate(row.rejectedAt)} />
                               <Detail label="Rejection Reason" value={row.rejectionReason ?? '—'} wrap />
                             </div>
+                            <div className="mt-3 pt-3 border-t border-zinc-800/60 flex items-center gap-4">
+                              <a
+                                href={`/api/v1/intake/${row.id}/file`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:text-cyan-200 transition-colors"
+                              >
+                                <FileText className="h-3.5 w-3.5" />
+                                View PDF
+                              </a>
+                              <a
+                                href={`/api/v1/intake/${row.id}/file?download=1`}
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-zinc-200 transition-colors"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                Download
+                              </a>
+                            </div>
                             {row.status === 'APPROVED' && (
                               <div className="mt-3 pt-3 border-t border-zinc-800/60">
                                 <AttestationField txSig={row.attestationTxSig} />
