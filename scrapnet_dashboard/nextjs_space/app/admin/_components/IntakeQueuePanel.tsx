@@ -33,6 +33,7 @@ interface IntakeRow {
   fileHash: string;
   status: string;
   referralCode: string | null;
+  resolvedSpecialist: { userId: string; partnerType: string; specCode: string | null } | null;
   clientWalletAddress: string | null;
   attestationTxSig: string | null;
   approvedBy: string | null;
@@ -274,6 +275,18 @@ export default function IntakeQueuePanel() {
                               <Detail label="File Size" value={fmtBytes(row.fileSizeBytes)} />
                               <Detail label="SHA-256 (Hash Match)" value={row.fileHash} mono wrap />
                               <Detail label="Referral Code" value={row.referralCode ?? '—'} mono />
+                              <Detail
+                                label="Resolved Specialist (userId)"
+                                value={
+                                  row.resolvedSpecialist
+                                    ? `${row.resolvedSpecialist.userId} · ${row.resolvedSpecialist.partnerType}${row.resolvedSpecialist.specCode ? ` · ${row.resolvedSpecialist.specCode}` : ''}`
+                                    : row.referralCode
+                                      ? 'No matching partner'
+                                      : '—'
+                                }
+                                mono
+                                wrap
+                              />
                               <Detail label="Client Wallet Address" value={row.clientWalletAddress ?? '—'} mono wrap />
                               <Detail label="Status" value={row.status} />
                               <Detail label="Submitted" value={fmtDate(row.createdAt)} />

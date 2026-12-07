@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { extractUser } from '@/lib/rbac-guard';
 import { hasAnyPermission } from '@/lib/rbac';
+import { resolveSpecialistByCode } from '@/lib/partner-codes';
 
 export async function GET(request: NextRequest) {
   // ── Auth: FOUNDER / ADMIN only ───────────────────────────────────
@@ -63,5 +64,26 @@ export async function GET(request: NextRequest) {
     }),
   ]);
 
-  return NextResponse.json({ rows, total, page, limit });
+  // ── A2 (Option A) — resolve each row's referralCode to a specialist identity ──
+  // Read-side autofill so the admin confirms the auto-resolved specialist userId
+  // instead of hand-typing it. Dedup codes on the page, resolve each once (helper
+  // from lib/partner-codes), then attach an additive `resolvedSpecialist` field.
+  const uniqueCodes = Array.from(
+    new Set(rows.map((r) => r.referralCode).filter((c): c is string => !!c)),
+  );
+  const resolvedByCode = new Map<
+    string,
+    Awaited<ReturnType<typeof resolveSpecialistByCode>>
+  >();
+  await Promise.all(
+    uniqueCodes.map(async (code) => {
+      resolvedByCode.set(code, await resolveSpecialistByCode(prisma, code));
+    }),
+  );
+  const rowsWithSpecialist = rows.map((r) => ({
+    ...r,
+    resolvedSpecialist: r.referralCode ? resolvedByCode.get(r.referralCode) ?? null : null,
+  }));
+
+  return NextResponse.json({ rows: rowsWithSpecialist, total, page, limit });
 }
