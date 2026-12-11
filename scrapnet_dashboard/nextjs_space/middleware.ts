@@ -15,12 +15,13 @@ import type { NextRequest } from 'next/server';
 // check. This is a UX-level gate, not a cryptographic one: a forged/expired
 // cookie passes middleware and is rejected downstream by /api/auth/me and
 // per-route guards.
-const REDIRECT_TARGET = 'https://fad.bedrockesg.com';
-
 export function middleware(request: NextRequest) {
   const hasSession = Boolean(request.cookies.get('auth-token')?.value);
   if (!hasSession) {
-    return NextResponse.redirect(REDIRECT_TARGET, 307);
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
+    return NextResponse.redirect(url, 307);
   }
   return NextResponse.next();
 }

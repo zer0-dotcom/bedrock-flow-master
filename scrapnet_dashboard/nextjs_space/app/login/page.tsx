@@ -64,8 +64,9 @@ export default function LoginPage() {
         return;
       }
 
-      // Redirect based on role
-      router.push(data.redirectUrl);
+      // Redirect: honor ?next= (bounced private route) else role-based target
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next || data.redirectUrl);
     } catch {
       setError('An error occurred. Please try again.');
     } finally {
