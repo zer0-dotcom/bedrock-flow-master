@@ -9,6 +9,9 @@ import { prisma } from '@/lib/db';
 import { extractUser } from '@/lib/rbac-guard';
 import { hasAnyPermission } from '@/lib/rbac';
 import { anchorToChain, hashForAnchor, getNotaryStatus } from '@/lib/solana-notary';
+import { sendEmail } from '@/lib/resend';
+import { resolveSpecialistByCode } from '@/lib/partner-codes';
+import { approvalEmail, specialistApprovalNotice } from '@/lib/email-templates';
 
 export async function POST(
   request: NextRequest,
@@ -106,6 +109,49 @@ export async function POST(
     }
   } else {
     attestationError = 'Notary not configured — attestation skipped';
+  }
+
+  // ── MP-A — best-effort approval notice + specialist ping ─────────
+  // Fire-and-forget: every send is wrapped in try/catch and NEVER blocks the
+  // response. No throw escapes; email failure cannot fail the approval.
+  if (process.env.RESEND_API_KEY) {
+    const walletOnFile = !!(updatedIntake.clientWalletAddress && updatedIntake.clientWalletAddress.trim());
+    try {
+      if (intake.contactEmail) {
+        const tpl = approvalEmail({
+          companyName: intake.companyName,
+          contactName: intake.contactName,
+          submissionRef: intake.submissionRef,
+          fileHash: intake.fileHash,
+          hasWallet: walletOnFile,
+          clientWalletAddress: updatedIntake.clientWalletAddress,
+        });
+        await sendEmail({ to: intake.contactEmail, subject: tpl.subject, html: tpl.html });
+      }
+    } catch (err) {
+      console.warn('[mp-a] facility approval notice failed (non-fatal):', err);
+    }
+    // Specialist ping — independent try/catch; one failure never affects the other.
+    try {
+      const spec = await resolveSpecialistByCode(prisma, intake.referralCode);
+      if (spec) {
+        const u = await prisma.user.findUnique({
+          where: { id: spec.userId },
+          select: { email: true, name: true },
+        });
+        if (u?.email) {
+          const stpl = specialistApprovalNotice({
+            specialistName: u.name,
+            companyName: intake.companyName,
+            submissionRef: intake.submissionRef,
+            specCode: spec.specCode,
+          });
+          await sendEmail({ to: u.email, subject: stpl.subject, html: stpl.html });
+        }
+      }
+    } catch (err) {
+      console.warn('[mp-a] specialist approval notice failed (non-fatal):', err);
+    }
   }
 
   return NextResponse.json({

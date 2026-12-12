@@ -14,6 +14,8 @@ import { prisma } from '@/lib/db';
 import { sendEmail } from '@/lib/resend';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { validateFile } from '@/lib/intake-validators';
+import { resolveSpecialistByCode } from '@/lib/partner-codes';
+import { intakeReceivedEmail, specialistIntakeNotice } from '@/lib/email-templates';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -239,6 +241,45 @@ export async function POST(request: Request) {
       });
     } catch (err) {
       console.warn('[intake] operator email failed (non-fatal):', err);
+    }
+  }
+
+  // (13b) MP-A — best-effort facility acknowledgement + specialist ping.
+  // Fire-and-forget: every send is wrapped in try/catch and NEVER blocks the
+  // 201 response. No throw escapes; email failure cannot fail the intake.
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const tpl = intakeReceivedEmail({
+        companyName,
+        contactName,
+        submissionRef,
+        fileHashes: prepared.map((p) => p.fileHash),
+        referralCode,
+      });
+      await sendEmail({ to: contactEmail, subject: tpl.subject, html: tpl.html });
+    } catch (err) {
+      console.warn('[mp-a] facility intake ack failed (non-fatal):', err);
+    }
+    // Specialist ping — independent try/catch; one failure never affects the other.
+    try {
+      const spec = await resolveSpecialistByCode(prisma, referralCode);
+      if (spec) {
+        const u = await prisma.user.findUnique({
+          where: { id: spec.userId },
+          select: { email: true, name: true },
+        });
+        if (u?.email) {
+          const stpl = specialistIntakeNotice({
+            specialistName: u.name,
+            companyName,
+            submissionRef,
+            specCode: spec.specCode,
+          });
+          await sendEmail({ to: u.email, subject: stpl.subject, html: stpl.html });
+        }
+      }
+    } catch (err) {
+      console.warn('[mp-a] specialist intake notice failed (non-fatal):', err);
     }
   }
 
