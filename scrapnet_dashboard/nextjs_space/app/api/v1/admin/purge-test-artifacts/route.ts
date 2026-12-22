@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { validateAethexerKey, PROTOCOL_VERSION } from '@/lib/aethexer-auth';
+import { enforceAdminApiRateLimit, adminApiNotFound } from '@/lib/admin-guard';
 
 /**
  * POST /api/v1/admin/purge-test-artifacts
@@ -22,6 +23,10 @@ import { validateAethexerKey, PROTOCOL_VERSION } from '@/lib/aethexer-auth';
  */
 export async function POST(request: NextRequest) {
   try {
+    // MP-C (1C) — admin API rate limit (>30 req/min → 429) before any work.
+    const limited = enforceAdminApiRateLimit(request);
+    if (limited) return limited;
+
     // Dual auth: Aethexer key OR browser session (Founder/Admin)
     const aethexerAuth = await validateAethexerKey(request);
     let authed = aethexerAuth.valid;
@@ -36,10 +41,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (!authed) {
-      return NextResponse.json(
-        { protocol: PROTOCOL_VERSION, error: 'UNAUTHORIZED', message: 'Aethexer key or Founder session required.' },
-        { status: 401 }
-      );
+      // MP-C (1C) — stealth 404 (was 401) so the route does not reveal itself.
+      return adminApiNotFound();
     }
 
     let body: any;
@@ -124,6 +127,10 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   try {
+    // MP-C (1C) — admin API rate limit (>30 req/min → 429) before any work.
+    const limited = enforceAdminApiRateLimit(request);
+    if (limited) return limited;
+
     // Dual auth: Aethexer key OR browser session
     const aethexerAuth = await validateAethexerKey(request);
     let authed = aethexerAuth.valid;
@@ -134,7 +141,8 @@ export async function GET(request: NextRequest) {
       if (user && hasPermission(user.role, 'platform:manage')) authed = true;
     }
     if (!authed) {
-      return NextResponse.json({ protocol: PROTOCOL_VERSION, error: 'UNAUTHORIZED' }, { status: 401 });
+      // MP-C (1C) — stealth 404 (was 401).
+      return adminApiNotFound();
     }
 
     const diagTelemetry = await prisma.telemetryReading.count({

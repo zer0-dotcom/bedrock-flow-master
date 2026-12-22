@@ -31,6 +31,17 @@ const nextConfig = {
       ...deduped.map((n) => ({ source: `/${n}_Executive_Bible_.pdf`, destination: `/docs/executive/${n}_Executive_Bible.pdf`, permanent: true })),
     ];
   },
+  // MP-C (1D) — X-Robots-Tag on every admin path. `:path*` is zero-or-more
+  // segments, so this also matches /admin itself. Pairs with robots.txt
+  // (Disallow: /admin) and the layout `robots` metadata.
+  async headers() {
+    return [
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ];
+  },
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.output.filename = 'static/chunks/[name]-[contenthash:8].js';

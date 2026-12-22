@@ -88,7 +88,23 @@ export default function Sidebar() {
   const pathname = usePathname();
   const { close } = useSidebar();
   const [userServices, setUserServices] = useState<ServiceType[]>(['ASPHALT', 'BIOCHAR']);
-  
+  // MP-C (1E) — real role awareness for the sidebar. The Admin Control section
+  // was rendered unconditionally; now it only shows for FOUNDER/ADMIN.
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.success && d?.user?.role) setRole(String(d.user.role));
+      })
+      .catch(() => { /* unauthenticated / offline — role stays null (hidden) */ });
+    return () => { active = false; };
+  }, []);
+
+  const isAdmin = role === 'FOUNDER' || role === 'ADMIN';
+
   useEffect(() => {
     // In production, this would come from the authenticated user's session
     // For now, check localStorage or default to showing all services
@@ -320,34 +336,36 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Admin Control — Founder / Admin Only */}
-        <div>
-          <h3 className="px-4 text-xs font-semibold uppercase tracking-wider text-red-400/60 mb-2 flex items-center gap-2">
-            <ShieldAlert className="h-3 w-3" /> Admin
-          </h3>
-          <div className="space-y-1">
-            {adminNavItems.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={handleNavClick}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200',
-                    isActive
-                      ? 'bg-red-500/20 text-red-300 shadow-lg shadow-red-500/10'
-                      : 'text-emerald-100/70 hover:bg-red-500/10 hover:text-red-100'
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.name}
-                </Link>
-              );
-            })}
+        {/* Admin Control — Founder / Admin Only (MP-C 1E: role-gated, was unconditional) */}
+        {isAdmin && (
+          <div>
+            <h3 className="px-4 text-xs font-semibold uppercase tracking-wider text-red-400/60 mb-2 flex items-center gap-2">
+              <ShieldAlert className="h-3 w-3" /> Admin
+            </h3>
+            <div className="space-y-1">
+              {adminNavItems.map((item) => {
+                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={handleNavClick}
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200',
+                      isActive
+                        ? 'bg-red-500/20 text-red-300 shadow-lg shadow-red-500/10'
+                        : 'text-emerald-100/70 hover:bg-red-500/10 hover:text-red-100'
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Verification Repository Section - Tier 5 Protocol Operators Only */}
         {hasService('VAULT') && (
